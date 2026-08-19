@@ -1,7 +1,5 @@
 require('dotenv').config();
 const { Pool } = require('pg');
-const { createClient } = require('@libsql/client');
-const sqlite3 = require('sqlite3').verbose();
 const path = require('path');
 const bcrypt = require('bcryptjs');
 const fs = require('fs');
@@ -18,15 +16,21 @@ if (isPostgres) {
     console.log('🌐 Conectando a Base de Datos Supabase (PostgreSQL)...');
     pgPool = new Pool({
         connectionString: pgConnectionString,
-        ssl: { rejectUnauthorized: false }
+        ssl: { rejectUnauthorized: false },
+        max: 10,
+        idleTimeoutMillis: 30000,
+        connectionTimeoutMillis: 5000
     });
 } else if (isTurso) {
     console.log('🌐 Conectando a Base de Datos en la Nube Turso (LibSQL)...');
+    const { createClient } = require('@libsql/client');
     tursoClient = createClient({
         url: process.env.TURSO_DATABASE_URL,
         authToken: process.env.TURSO_AUTH_TOKEN
     });
 } else {
+    // Lazy load sqlite3 solo en entorno local para evitar errores de binarios nativos en Vercel
+    const sqlite3 = require('sqlite3').verbose();
     const dbDir = path.join(__dirname, '..', 'data');
     if (!fs.existsSync(dbDir)) {
         fs.mkdirSync(dbDir, { recursive: true });
@@ -56,7 +60,7 @@ const run = async (sql, params = []) => {
         }
         const res = await pgPool.query(pgSql, params);
         return {
-            lastID: res.rows[0]?.id !== undefined ? Number(res.rows[0].id) : undefined,
+            lastID: res.rows && res.rows[0] && res.rows[0].id !== undefined ? Number(res.rows[0].id) : undefined,
             changes: res.rowCount
         };
     } else if (isTurso) {
@@ -80,10 +84,10 @@ const get = async (sql, params = []) => {
     if (isPostgres) {
         const pgSql = toPgSql(sql);
         const res = await pgPool.query(pgSql, params);
-        return res.rows[0] || undefined;
+        return res.rows && res.rows.length > 0 ? res.rows[0] : undefined;
     } else if (isTurso) {
         const res = await tursoClient.execute({ sql, args: params });
-        return res.rows[0] || undefined;
+        return res.rows && res.rows.length > 0 ? res.rows[0] : undefined;
     } else {
         return new Promise((resolve, reject) => {
             sqliteDb.get(sql, params, (err, row) => {
@@ -99,10 +103,10 @@ const all = async (sql, params = []) => {
     if (isPostgres) {
         const pgSql = toPgSql(sql);
         const res = await pgPool.query(pgSql, params);
-        return res.rows || [];
+        return (res && res.rows) || [];
     } else if (isTurso) {
         const res = await tursoClient.execute({ sql, args: params });
-        return res.rows || [];
+        return (res && res.rows) || [];
     } else {
         return new Promise((resolve, reject) => {
             sqliteDb.all(sql, params, (err, rows) => {

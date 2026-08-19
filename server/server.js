@@ -20,6 +20,30 @@ app.use(cors());
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
+// Middleware de auto-inicialización de Base de Datos para Serverless
+let initPromise = null;
+function ensureInitDB() {
+    if (!initPromise) {
+        initPromise = initDB().catch(err => {
+            console.error('Error al inicializar la base de datos:', err);
+            initPromise = null; // Reintentar en siguiente petición si falló
+            throw err;
+        });
+    }
+    return initPromise;
+}
+
+// Inyectar inicialización de DB en todas las llamadas API
+app.use('/api', async (req, res, next) => {
+    try {
+        await ensureInitDB();
+        next();
+    } catch (err) {
+        console.error('Error DB Middleware:', err);
+        return res.status(500).json({ error: 'Error de conexión con la base de datos.' });
+    }
+});
+
 // Servir archivos estáticos del frontend
 app.use(express.static(path.join(__dirname, '..', 'public')));
 
@@ -31,7 +55,7 @@ app.use('/api/grabaciones', grabacionesRoutes);
 app.use('/api/stats', statsRoutes);
 app.use('/api/io', importExportRoutes);
 
-// Fallback para SPA compatible con Express 5
+// Fallback para SPA
 app.use((req, res) => {
     res.sendFile(path.join(__dirname, '..', 'public', 'index.html'));
 });
@@ -48,16 +72,6 @@ function getLocalIPs() {
         }
     }
     return addresses;
-}
-
-let initPromise = null;
-function ensureInitDB() {
-    if (!initPromise) {
-        initPromise = initDB().catch(err => {
-            console.error('Error al inicializar la base de datos:', err);
-        });
-    }
-    return initPromise;
 }
 
 // Iniciar servidor solo si no estamos en entorno Vercel Serverless
