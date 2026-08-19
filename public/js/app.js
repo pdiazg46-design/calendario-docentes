@@ -792,8 +792,9 @@ function renderColegiosGrid() {
 
     let html = '';
     state.colegios.forEach(c => {
+        const nombreEscaped = (c.nombre || '').replace(/'/g, "\\'");
         html += `
-            <div class="colegio-card">
+            <div class="colegio-card" onclick="verDocentesDeColegio('${c.rbd}', '${nombreEscaped}')" title="Haga clic para ver los ${c.total_docentes || 0} docentes de este colegio">
                 <div>
                     <div class="colegio-card-header">
                         <span class="rbd-pill">RBD: ${c.rbd}</span>
@@ -803,7 +804,7 @@ function renderColegiosGrid() {
                     <p class="colegio-card-sub">${c.dependencia || 'Dependencia no especificada'}</p>
                 </div>
                 <div class="colegio-stats-row">
-                    <span><strong>${c.total_docentes || 0}</strong> Docentes</span>
+                    <span><strong>${c.total_docentes || 0}</strong> Docentes <i data-lucide="arrow-right" style="width:14px;height:14px;display:inline-block;vertical-align:middle;margin-left:4px;"></i></span>
                     <span class="text-success"><strong>${c.total_aprobados || 0}</strong> Aprobados</span>
                 </div>
             </div>
@@ -812,6 +813,23 @@ function renderColegiosGrid() {
 
     container.innerHTML = html;
     refreshIcons();
+}
+
+function verDocentesDeColegio(rbd, nombre) {
+    const searchInput = document.getElementById('filter-search-input');
+    if (searchInput) {
+        searchInput.value = rbd;
+        document.getElementById('btn-clear-search').classList.remove('hidden');
+    }
+    state.filters.q = rbd;
+    state.filters.letra = 'TODAS';
+    document.querySelectorAll('.btn-letter').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-letter') === 'TODAS');
+    });
+
+    loadDocentes();
+    loadGrabaciones();
+    switchTab('tab-docentes');
 }
 
 // =========================================================

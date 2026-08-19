@@ -1183,10 +1183,12 @@ body {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
+    cursor: pointer;
 }
 
 .colegio-card:hover {
     border-color: var(--primary);
+    transform: translateY(-2px);
     box-shadow: var(--shadow-md);
 }
 
