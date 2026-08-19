@@ -499,6 +499,25 @@ function createMonthDayCell(year, month, day, isOtherMonth) {
         return activeDate === dateStr;
     });
 
+    const docentesCount = new Set(dayGrabs.map(g => g.docente_id || g.rut || g.docente_nombre)).size;
+    const colegiosCount = new Set(dayGrabs.map(g => g.rbd || g.colegio_id || g.colegio_nombre)).size;
+
+    let countersHtml = '';
+    if (dayGrabs.length > 0) {
+        countersHtml = `
+            <div class="day-counters">
+                <span class="day-counter-badge counter-docentes" title="${docentesCount} Docente${docentesCount !== 1 ? 's' : ''}">
+                    <i data-lucide="users" style="width:11px;height:11px;display:inline-block;"></i>
+                    <span>${docentesCount}</span>
+                </span>
+                <span class="day-counter-badge counter-colegios" title="${colegiosCount} Colegio${colegiosCount !== 1 ? 's' : ''} (RBD)">
+                    <i data-lucide="school" style="width:11px;height:11px;display:inline-block;"></i>
+                    <span>${colegiosCount}</span>
+                </span>
+            </div>
+        `;
+    }
+
     let chipsHtml = '';
     dayGrabs.forEach(g => {
         const isPres = (g.estado === 'REAGENDADO' && g.fecha_presencial);
@@ -512,7 +531,7 @@ function createMonthDayCell(year, month, day, isOtherMonth) {
     cell.innerHTML = `
         <div class="day-cell-top">
             <span class="day-number">${day}</span>
-            ${dayGrabs.length > 0 ? `<span class="day-badge-total">${dayGrabs.length}</span>` : ''}
+            ${countersHtml}
         </div>
         <div class="day-events-list">
             ${chipsHtml}
