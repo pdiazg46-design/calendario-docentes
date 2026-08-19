@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Docente Más - Calendario y Seguimiento de Grabaciones | ATSIT</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="bg-white">
+
+    <!-- ========================================== -->
+    <!-- 1. PANTALLA DE INICIO DE SESIÓN (LOGIN)    -->
+    <!-- ========================================== -->
+    <div id="login-overlay" class="login-screen">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="logo-container">
+                    <img src="assets/logo.png" alt="ATSIT Logo" class="brand-logo" onerror="this.style.display='none'">
+                </div>
+                <h1 class="login-title">Docente Más</h1>
+                <p class="login-subtitle">Sistema de Calendario y Seguimiento de Grabaciones</p>
+            </div>
+
+            <form id="login-form" class="login-form">
+                <div id="login-error" class="alert-box alert-error hidden"></div>
+
+                <div class="form-group">
+                    <label for="login-username">Usuario</label>
+                    <div class="input-icon-wrapper">
+                        <i data-lucide="user" class="input-icon"></i>
+                        <input type="text" id="login-username" class="form-control" placeholder="Ej: Patricio, Claudio o Barbara" required autocomplete="username">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="login-password">Contraseña</label>
+                    <div class="input-icon-wrapper">
+                        <i data-lucide="lock" class="input-icon"></i>
+                        <input type="password" id="login-password" class="form-control" placeholder="Ingrese su contraseña" required autocomplete="current-password">
+                    </div>
+                </div>
+
+                <button type="submit" id="btn-login" class="btn btn-primary btn-block">
+                    <i data-lucide="log-in"></i> Iniciar Sesión
+                </button>
+            </form>
+
+            <div class="login-quick-users">
+                <p class="quick-title">Usuarios Autorizados:</p>
+                <div class="quick-tags">
+                    <button type="button" class="tag-user" onclick="setQuickUser('Patricio', 'Pato123')">
+                        <span class="user-role-badge badge-super">Super Usuario</span> Patricio
+                    </button>
+                    <button type="button" class="tag-user" onclick="setQuickUser('Claudio', 'Clau123')">
+                        <span class="user-role-badge badge-admin">Admin</span> Claudio
+                    </button>
+                    <button type="button" class="tag-user" onclick="setQuickUser('Barbara', 'Barbi123')">
+                        <span class="user-role-badge badge-admin">Admin</span> Bárbara
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 2. APLICACIÓN PRINCIPAL (NAVBAR + APP)     -->
+    <!-- ========================================== -->
+    <div id="app-container" class="app-layout hidden">
+        
+        <!-- Header Superior -->
+        <header class="app-header">
+            <div class="header-inner">
+                <div class="header-brand">
+                    <img src="assets/logo.png" alt="ATSIT" class="navbar-logo" onerror="this.style.display='none'">
+                    <div class="brand-text">
+                        <span class="brand-title">DOCENTE MÁS</span>
+                        <span class="brand-sub">Calendario y Seguimiento</span>
+                    </div>
+                </div>
+
+                <div class="header-actions">
+                    <div class="user-profile-pill">
+                        <div class="user-avatar" id="header-user-avatar">P</div>
+                        <div class="user-meta">
+                            <span class="user-name" id="header-user-name">Patricio</span>
+                            <span class="user-badge" id="header-user-role">Super Usuario</span>
+                        </div>
+                    </div>
+                    <button class="btn-icon" id="btn-logout" title="Cerrar sesión">
+                        <i data-lucide="log-out"></i>
+                        <span class="hide-mobile">Salir</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Navegación por Pestañas -->
+            <nav class="main-nav">
+                <div class="nav-tabs">
+                    <button class="nav-tab active" data-tab="tab-calendario">
+                        <i data-lucide="calendar"></i>
+                        <span>Calendario</span>
+                    </button>
+                    <button class="nav-tab" data-tab="tab-docentes">
+                        <i data-lucide="users"></i>
+                        <span>Docentes (<span id="count-nav-docentes">0</span>)</span>
+                    </button>
+                    <button class="nav-tab" data-tab="tab-colegios">
+                        <i data-lucide="school"></i>
+                        <span>Colegios / RBD</span>
+                    </button>
+                    <button class="nav-tab" data-tab="tab-importar">
+                        <i data-lucide="file-spreadsheet"></i>
+                        <span>Carga Masiva</span>
+                    </button>
+                    <button class="nav-tab hidden" id="tab-nav-superadmin" data-tab="tab-superadmin">
+                        <i data-lucide="shield-check"></i>
+                        <span>Super Usuario</span>
+                    </button>
+                </div>
+            </nav>
+        </header>
+
+        <!-- KPI Metrics Summary Bar -->
+        <section class="kpi-section">
+            <div class="kpi-grid">
+                <div class="kpi-card" onclick="filterByQuickStatus('TODOS')">
+                    <div class="kpi-icon icon-total"><i data-lucide="graduation-cap"></i></div>
+                    <div class="kpi-info">
+                        <span class="kpi-val" id="stat-total">0</span>
+                        <span class="kpi-lbl">Total Docentes</span>
+                    </div>
+                </div>
+
+                <div class="kpi-card" onclick="filterByQuickStatus('PROGRAMADO')">
+                    <div class="kpi-icon icon-prog"><i data-lucide="clock"></i></div>
+                    <div class="kpi-info">
+                        <span class="kpi-val" id="stat-programados">0</span>
+                        <span class="kpi-lbl">Programados</span>
+                    </div>
+                </div>
+
+                <div class="kpi-card" onclick="filterByQuickStatus('GRABADO')">
+                    <div class="kpi-icon icon-grab"><i data-lucide="video"></i></div>
+                    <div class="kpi-info">
+                        <span class="kpi-val" id="stat-grabados">0</span>
+                        <span class="kpi-lbl">Grabados</span>
+                    </div>
+                </div>
+
+                <div class="kpi-card" onclick="filterByQuickStatus('APROBADO')">
+                    <div class="kpi-icon icon-aprob"><i data-lucide="check-circle-2"></i></div>
+                    <div class="kpi-info">
+                        <span class="kpi-val text-success" id="stat-aprobados">0</span>
+                        <span class="kpi-lbl">Aprobados</span>
+                    </div>
+                </div>
+
+                <div class="kpi-card" onclick="filterByQuickStatus('RECHAZADO')">
+                    <div class="kpi-icon icon-rech"><i data-lucide="alert-triangle"></i></div>
+                    <div class="kpi-info">
+                        <span class="kpi-val text-danger" id="stat-rechazados">0</span>
+                        <span class="kpi-lbl">Rechazados</span>
+                    </div>
+                </div>
+
+                <div class="kpi-card" onclick="filterByQuickStatus('REAGENDADO')">
+                    <div class="kpi-icon icon-reag"><i data-lucide="camera"></i></div>
+                    <div class="kpi-info">
+                        <span class="kpi-val text-warning" id="stat-reagendados">0</span>
+                        <span class="kpi-lbl">Presencial (Audiovisual)</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Barra Global de Filtros y Búsqueda -->
+        <section class="filters-bar">
+            <div class="filters-row">
+                <!-- Búsqueda rápida por nombre, apellido, RBD o Colegio -->
+                <div class="filter-item filter-search">
+                    <i data-lucide="search" class="search-icon"></i>
+                    <input type="text" id="filter-search-input" class="form-control" placeholder="Buscar por apellido, nombre, RBD o colegio...">
+                    <button class="clear-search-btn hidden" id="btn-clear-search" onclick="clearSearchInput()"><i data-lucide="x"></i></button>
+                </div>
+
+                <!-- Selector Dropdown de Comuna -->
+                <div class="filter-item">
+                    <label for="filter-comuna-select" class="filter-label">Comuna:</label>
+                    <select id="filter-comuna-select" class="form-control select-control">
+                        <option value="TODAS">Todas las Comunas</option>
+                    </select>
+                </div>
+
+                <!-- Selector Dropdown de Estado -->
+                <div class="filter-item">
+                    <label for="filter-estado-select" class="filter-label">Estado:</label>
+                    <select id="filter-estado-select" class="form-control select-control">
+                        <option value="TODOS">Todos los Estados</option>
+                        <option value="PROGRAMADO">📅 Programado</option>
+                        <option value="GRABADO">📹 Grabado</option>
+                        <option value="APROBADO">✅ Aprobado</option>
+                        <option value="RECHAZADO">❌ Rechazado</option>
+                        <option value="REAGENDADO">🎥 Presencial (Audiovisual)</option>
+                        <option value="SIN_AGENDAR">⏳ Sin Agendar</option>
+                    </select>
+                </div>
+
+                <!-- Botones de Acción Primaria -->
+                <div class="filter-actions">
+                    <button class="btn btn-primary" onclick="openModalAgendar()">
+                        <i data-lucide="calendar-plus"></i>
+                        <span>+ Agendar</span>
+                    </button>
+                    <button class="btn btn-outline" onclick="exportarExcel()" title="Descargar reporte en Excel">
+                        <i data-lucide="download"></i>
+                        <span class="hide-mobile">Exportar Excel</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Barra Alfabética de Primer Apellido (A-Z) -->
+            <div class="alphabet-bar">
+                <span class="alphabet-label"><i data-lucide="arrow-down-a-z"></i> Primer Apellido:</span>
+                <div class="alphabet-letters" id="alphabet-container">
+                    <button class="btn-letter active" data-letter="TODAS">TODAS</button>
+                    <!-- Generado dinámicamente A-Z -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- 3. CONTENIDO DE PESTAÑAS                   -->
+        <!-- ========================================== -->
+        <main class="main-content">
+            
+            <!-- PESTAÑA 1: CALENDARIO TRI-NIVEL -->
+            <div id="tab-calendario" class="tab-panel active">
+                
+                <!-- Encabezado del Calendario -->
+                <div class="calendar-header-toolbar">
+                    <div class="calendar-nav-controls">
+                        <button class="btn btn-sm btn-outline" onclick="calPrev()"><i data-lucide="chevron-left"></i></button>
+                        <button class="btn btn-sm btn-outline" onclick="calToday()">Hoy</button>
+                        <button class="btn btn-sm btn-outline" onclick="calNext()"><i data-lucide="chevron-right"></i></button>
+                        <h2 class="calendar-current-title" id="calendar-title">Agosto 2026</h2>
+                    </div>
+
+                    <div class="calendar-view-toggle">
+                        <button class="btn-toggle active" data-view="month" onclick="setCalendarView('month')">Mes</button>
+                        <button class="btn-toggle" data-view="week" onclick="setCalendarView('week')">Semana</button>
+                        <button class="btn-toggle" data-view="day" onclick="setCalendarView('day')">Día</button>
+                    </div>
+                </div>
+
+                <!-- Vista Mes -->
+                <div id="calendar-month-view" class="calendar-view active">
+                    <div class="calendar-days-header">
+                        <div>Lun</div>
+                        <div>Mar</div>
+                        <div>Mié</div>
+                        <div>Jue</div>
+                        <div>Vie</div>
+                        <div>Sáb</div>
+                        <div>Dom</div>
+                    </div>
+                    <div class="calendar-month-grid" id="calendar-month-cells">
+                        <!-- Generado dinámicamente -->
+                    </div>
+                </div>
+
+                <!-- Vista Semana -->
+                <div id="calendar-week-view" class="calendar-view hidden">
+                    <div class="calendar-week-grid" id="calendar-week-container">
+                        <!-- Generado dinámicamente -->
+                    </div>
+                </div>
+
+                <!-- Vista Día / Detalle -->
+                <div id="calendar-day-view" class="calendar-view hidden">
+                    <div class="day-detail-wrapper" id="calendar-day-container">
+                        <!-- Generado dinámicamente -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- PESTAÑA 2: LISTA DE DOCENTES Y DIRECTORIO -->
+            <div id="tab-docentes" class="tab-panel hidden">
+                <div class="panel-header">
+                    <div>
+                        <h2 class="panel-title">Directorio de Docentes</h2>
+                        <p class="panel-subtitle">Lista ordenada alfabéticamente por primer apellido con estado y datos de contacto.</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="openModalDocente()">
+                        <i data-lucide="user-plus"></i> + Nuevo Docente
+                    </button>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Docente (Apellidos y Nombres)</th>
+                                <th>RBD / Establecimiento</th>
+                                <th>Comuna</th>
+                                <th>Asignatura</th>
+                                <th>1. Autograbación (Inicial)</th>
+                                <th>2. Reagenda Presencial</th>
+                                <th class="text-right">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="table-docentes-body">
+                            <!-- Filas generadas dinámicamente -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- PESTAÑA 3: COLEGIOS / RBD -->
+            <div id="tab-colegios" class="tab-panel hidden">
+                <div class="panel-header">
+                    <div>
+                        <h2 class="panel-title">Establecimientos y Códigos RBD</h2>
+                        <p class="panel-subtitle">Registro centralizado de colegios, comunas asociadas y avance de grabaciones.</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="openModalColegio()">
+                        <i data-lucide="plus"></i> + Nuevo Colegio
+                    </button>
+                </div>
+
+                <div class="colegios-grid" id="colegios-cards-container">
+                    <!-- Tarjetas de colegios generadas dinámicamente -->
+                </div>
+            </div>
+
+            <!-- PESTAÑA 4: CARGA MASIVA (EXCEL/CSV) -->
+            <div id="tab-importar" class="tab-panel hidden">
+                <div class="panel-header">
+                    <div>
+                        <h2 class="panel-title">Carga Masiva de Docentes</h2>
+                        <p class="panel-subtitle">Importa fácilmente la nómina completa de 283+ docentes desde un archivo Excel o CSV.</p>
+                    </div>
+                    <button class="btn btn-outline" onclick="descargarPlantilla()">
+                        <i data-lucide="file-down"></i> Descargar Plantilla Modelo (.xlsx)
+                    </button>
+                </div>
+
+                <div class="import-card-wrapper">
+                    <div class="import-dropzone" id="import-dropzone" onclick="document.getElementById('import-file-input').click()">
+                        <i data-lucide="upload-cloud" class="upload-icon"></i>
+                        <h3>Selecciona o arrastra el archivo Excel (.xlsx) o CSV</h3>
+                        <p class="text-muted">El sistema procesará automáticamente los docentes, códigos RBD, colegios, comunas y fechas programadas.</p>
+                        <input type="file" id="import-file-input" accept=".xlsx, .xls, .csv" style="display: none;" onchange="handleFileSelected(this)">
+                        <button type="button" class="btn btn-primary mt-3">Examinar Archivo</button>
+                    </div>
+
+                    <div id="import-progress-area" class="import-progress-area hidden">
+                        <div class="selected-file-info">
+                            <i data-lucide="file-check" class="text-success"></i>
+                            <span id="selected-file-name">archivo.xlsx</span>
+                            <button class="btn btn-sm btn-primary" id="btn-ejecutar-import" onclick="ejecutarImportacion()">
+                                <i data-lucide="play"></i> Procesar e Importar Ahora
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="import-results-box" class="import-results-box hidden">
+                        <!-- Resumen del resultado -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- PESTAÑA 5: PANEL SUPER USUARIO (AUDITORÍA Y USUARIOS) -->
+            <div id="tab-superadmin" class="tab-panel hidden">
+                <div class="panel-header">
+                    <div>
+                        <h2 class="panel-title">Panel de Control Super Usuario</h2>
+                        <p class="panel-subtitle">Gestión de usuarios del sistema y registro inmutable de auditoría de cambios.</p>
+                    </div>
+                </div>
+
+                <div class="superadmin-grid">
+                    <!-- Gestión de Usuarios -->
+                    <div class="admin-box">
+                        <div class="admin-box-header">
+                            <h3><i data-lucide="users"></i> Usuarios y Accesos</h3>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="data-table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Usuario</th>
+                                        <th>Nombre</th>
+                                        <th>Rol</th>
+                                        <th>Cambiar Clave</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="table-users-body">
+                                    <!-- Usuarios generados dinámicamente -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Registro de Auditoría -->
+                    <div class="admin-box">
+                        <div class="admin-box-header">
+                            <h3><i data-lucide="activity"></i> Historial de Auditoría en Vivo</h3>
+                        </div>
+                        <div class="audit-log-list" id="audit-logs-container">
+                            <!-- Logs generados dinámicamente -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 4. MODALES                                 -->
+    <!-- ========================================== -->
+
+    <!-- Modal 1: Agendar / Gestionar Estado de Grabación -->
+    <div id="modal-grabacion" class="modal-overlay hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="modal-grabacion-title"><i data-lucide="calendar-plus"></i> Agendamiento / Estado de Grabación</h3>
+                <button class="modal-close" onclick="closeModal('modal-grabacion')"><i data-lucide="x"></i></button>
+            </div>
+            <form id="form-grabacion" onsubmit="guardarGrabacion(event)">
+                <input type="hidden" id="grabacion-id">
+                
+                <div class="form-group" id="group-docente-select">
+                    <label for="grabacion-docente-id">Seleccionar Docente <span class="text-danger">*</span></label>
+                    <select id="grabacion-docente-id" class="form-control">
+                        <option value="">-- Seleccionar Docente --</option>
+                    </select>
+                </div>
+
+                <div id="grabacion-docente-info" class="docente-preview-box hidden">
+                    <strong id="preview-docente-nombre">-</strong>
+                    <span id="preview-docente-colegio" class="text-muted">-</span>
+                </div>
+
+                <!-- NAVEGADOR DE ETAPAS / CHECKLIST PASO A PASO -->
+                <div class="stage-stepper-box">
+                    <span class="stage-stepper-label"><i data-lucide="git-commit"></i> Etapa del Proceso (Haz clic para alternar o volver atrás):</span>
+                    <div class="stage-stepper-pills">
+                        <button type="button" class="stage-pill" id="pill-step-programado" onclick="seleccionarPasoChecklist('PROGRAMADO')">1. 📅 Programado</button>
+                        <button type="button" class="stage-pill" id="pill-step-grabado" onclick="seleccionarPasoChecklist('GRABADO')">2. 📹 Grabado</button>
+                        <button type="button" class="stage-pill" id="pill-step-aprobado" onclick="seleccionarPasoChecklist('APROBADO')">3. ✅ Aprobado</button>
+                        <button type="button" class="stage-pill" id="pill-step-rechazado" onclick="seleccionarPasoChecklist('RECHAZADO')">4. ❌ Rechazado</button>
+                        <button type="button" class="stage-pill" id="pill-step-reagendado" onclick="seleccionarPasoChecklist('REAGENDADO')">5. 🎥 Reagenda Presencial</button>
+                    </div>
+                </div>
+
+                <!-- ETAPA 1: CICLO DE AUTOGRABACIÓN (PLANIFICACIÓN INICIAL) -->
+                <div class="process-section-box">
+                    <h4 class="process-section-title"><i data-lucide="video"></i> 1. Ciclo Inicial de Autograbación</h4>
+
+                    <div class="form-row">
+                        <div class="form-group col-6">
+                            <label for="grabacion-fecha-prog">Fecha Programada <span class="text-danger">*</span></label>
+                            <input type="date" id="grabacion-fecha-prog" class="form-control" required>
+                        </div>
+                        <div class="form-group col-6">
+                            <label for="grabacion-hora-prog">Hora Programada <span class="text-danger">*</span></label>
+                            <input type="time" id="grabacion-hora-prog" class="form-control" required value="">
+                        </div>
+                    </div>
+
+                    <!-- Selector de Estado Inicial -->
+                    <div class="form-group">
+                        <label for="grabacion-estado">Estado de la Autograbación <span class="text-danger">*</span></label>
+                        <select id="grabacion-estado" class="form-control state-select" onchange="onEstadoChange(this.value)">
+                            <option value="PROGRAMADO">📅 PROGRAMADO (Autograbación Planificada)</option>
+                            <option value="GRABADO">📹 GRABADO (Confirmación de Grabación Realizada)</option>
+                            <option value="APROBADO">✅ APROBADO (Grabación Validada y Aprobada)</option>
+                            <option value="RECHAZADO">❌ RECHAZADO (Grabación Observada / Rechazada)</option>
+                            <option value="REAGENDADO">🎥 REAGENDADO (Derivado a Grabación Presencial Audiovisual)</option>
+                        </select>
+                    </div>
+
+                    <!-- Fecha efectiva de grabación inicial -->
+                    <div id="field-fecha-grabacion" class="form-group hidden">
+                        <label for="grabacion-fecha-grab">Fecha Efectiva de Grabación Realizada</label>
+                        <input type="date" id="grabacion-fecha-grab" class="form-control">
+                    </div>
+
+                    <!-- Fecha de Aprobación o Rechazo Inicial -->
+                    <div id="field-fecha-resolucion" class="form-group hidden">
+                        <label for="grabacion-fecha-res" id="lbl-fecha-resolucion">Fecha de Resolución (Aprobado/Rechazado)</label>
+                        <input type="date" id="grabacion-fecha-res" class="form-control">
+                    </div>
+
+                    <!-- Motivo del Rechazo Inicial -->
+                    <div id="field-motivo-rechazo" class="form-group hidden">
+                        <label for="grabacion-motivo-rech" id="lbl-motivo-rechazo" class="text-danger font-bold">Motivo / Observaciones del Rechazo Inicial</label>
+                        <textarea id="grabacion-motivo-rech" class="form-control" rows="2" placeholder="Describa las razones del rechazo (ej: audio bajo, desfase, problema de iluminación)..."></textarea>
+                    </div>
+                </div>
+
+                <!-- ETAPA 2: CICLO DE REAGENDAMIENTO PRESENCIAL (AUDIOVISUAL) -->
+                <div id="field-reagendado-presencial" class="presencial-box hidden">
+                    <h4 class="presencial-title"><i data-lucide="camera"></i> 2. Ciclo de Reagendamiento Presencial (Audiovisual)</h4>
+                    
+                    <div class="form-row">
+                        <div class="form-group col-6">
+                            <label for="grabacion-fecha-pres">Fecha Visita Presencial <span class="text-danger">*</span></label>
+                            <input type="date" id="grabacion-fecha-pres" class="form-control">
+                        </div>
+                        <div class="form-group col-6">
+                            <label for="grabacion-hora-pres">Hora Visita Presencial <span class="text-danger">*</span></label>
+                            <input type="time" id="grabacion-hora-pres" class="form-control" value="">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="grabacion-obs-pres">Camarógrafo / Observaciones Técnicas</label>
+                        <input type="text" id="grabacion-obs-pres" class="form-control" placeholder="Ej: Roberto Gómez - Kit micrófono corbatero + trípode">
+                    </div>
+
+                    <!-- Sub-estado del proceso presencial -->
+                    <div class="form-group">
+                        <label for="grabacion-estado-pres">Estado del Video Presencial</label>
+                        <select id="grabacion-estado-pres" class="form-control state-select" onchange="onEstadoPresencialChange(this.value)">
+                            <option value="PROGRAMADO">📅 Presencial Programado (En espera de visita)</option>
+                            <option value="GRABADO">📹 Presencial Grabado (Grabación realizada en terreno)</option>
+                            <option value="APROBADO">✅ Presencial Aprobado (Video validado y aprobado)</option>
+                            <option value="RECHAZADO">❌ Presencial Rechazado (Video presencial con observaciones)</option>
+                        </select>
+                    </div>
+
+                    <!-- Fecha de Grabación Presencial Realizada -->
+                    <div id="field-fecha-pres-grab" class="form-group hidden">
+                        <label for="grabacion-fecha-pres-grab">Fecha Efectiva Grabación Presencial</label>
+                        <input type="date" id="grabacion-fecha-pres-grab" class="form-control">
+                    </div>
+
+                    <!-- Fecha de Resolución Presencial -->
+                    <div id="field-fecha-pres-res" class="form-group hidden">
+                        <label for="grabacion-fecha-pres-res" id="lbl-fecha-pres-res">Fecha Resolución Presencial (Aprobado/Rechazado)</label>
+                        <input type="date" id="grabacion-fecha-pres-res" class="form-control">
+                    </div>
+
+                    <!-- Motivo Rechazo Presencial -->
+                    <div id="field-motivo-pres-rech" class="form-group hidden">
+                        <label for="grabacion-motivo-pres-rech" class="text-danger font-bold">Motivo / Observaciones Rechazo Presencial</label>
+                        <textarea id="grabacion-motivo-pres-rech" class="form-control" rows="2" placeholder="Observaciones técnicas de la grabación presencial..."></textarea>
+                    </div>
+                </div>
+
+                <!-- HISTORIAL DE CAMBIOS Y VERSIONES PREVIAS (TRAZABILIDAD) -->
+                <div id="section-historial-auditoria" class="audit-history-box hidden">
+                    <div class="audit-history-header" onclick="toggleHistorialAuditoria()">
+                        <span><i data-lucide="history"></i> <strong>Historial de Cambios y Versiones</strong> (<span id="audit-history-count">0</span>)</span>
+                        <i data-lucide="chevron-down" id="icon-toggle-historial"></i>
+                    </div>
+                    <div id="audit-history-content" class="audit-history-content hidden">
+                        <p class="text-muted text-center" style="font-size: 0.8rem; margin: 0.5rem 0;">Cargando historial...</p>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <div class="modal-footer-left">
+                        <button type="button" class="btn btn-outline text-danger hidden" id="btn-eliminar-agendamiento" onclick="confirmarEliminarAgendamiento()" title="Anular agendamiento y devolver a estado Sin Agendar">
+                            <i data-lucide="trash-2"></i> Anular Agendamiento
+                        </button>
+                    </div>
+                    <div class="modal-footer-right">
+                        <button type="button" class="btn btn-outline" onclick="closeModal('modal-grabacion')">Cancelar</button>
+                        <button type="submit" class="btn btn-primary" id="btn-guardar-grabacion"><i data-lucide="save"></i> Guardar Cambios</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal 2: Crear / Editar Docente -->
+    <div id="modal-docente" class="modal-overlay hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="modal-docente-title"><i data-lucide="user-plus"></i> Registrar Docente</h3>
+                <button class="modal-close" onclick="closeModal('modal-docente')"><i data-lucide="x"></i></button>
+            </div>
+            <form id="form-docente" onsubmit="guardarDocente(event)">
+                <input type="hidden" id="docente-form-id">
+                
+                <div class="form-row">
+                    <div class="form-group col-6">
+                        <label for="docente-ap-paterno">Apellido Paterno <span class="text-danger">*</span></label>
+                        <input type="text" id="docente-ap-paterno" class="form-control" required placeholder="Ej: Álvarez">
+                    </div>
+                    <div class="form-group col-6">
+                        <label for="docente-ap-materno">Apellido Materno</label>
+                        <input type="text" id="docente-ap-materno" class="form-control" placeholder="Ej: Gómez">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group col-6">
+                        <label for="docente-nombres">Nombres <span class="text-danger">*</span></label>
+                        <input type="text" id="docente-nombres" class="form-control" required placeholder="Ej: María José">
+                    </div>
+                    <div class="form-group col-6">
+                        <label for="docente-rut">RUT (Opcional)</label>
+                        <input type="text" id="docente-rut" class="form-control" placeholder="Ej: 15.482.910-3">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group col-6">
+                        <label for="docente-rbd">RBD del Colegio <span class="text-danger">*</span></label>
+                        <input type="text" id="docente-rbd" class="form-control" required placeholder="Ej: 9845">
+                    </div>
+                    <div class="form-group col-6">
+                        <label for="docente-comuna">Comuna <span class="text-danger">*</span></label>
+                        <input type="text" id="docente-comuna" list="comunas-datalist" class="form-control" required placeholder="Ej: Santiago">
+                        <datalist id="comunas-datalist"></datalist>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group col-6">
+                        <label for="docente-asignatura">Asignatura / Nivel</label>
+                        <input type="text" id="docente-asignatura" class="form-control" placeholder="Ej: Lenguaje y Comunicación">
+                    </div>
+                    <div class="form-group col-6">
+                        <label for="docente-telefono">Teléfono / Celular</label>
+                        <input type="text" id="docente-telefono" class="form-control" placeholder="+569...">
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" onclick="closeModal('modal-docente')">Cancelar</button>
+                    <button type="submit" class="btn btn-primary"><i data-lucide="save"></i> Guardar Docente</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal 3: Crear / Editar Colegio -->
+    <div id="modal-colegio" class="modal-overlay hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3><i data-lucide="school"></i> Registrar Colegio / Establecimiento</h3>
+                <button class="modal-close" onclick="closeModal('modal-colegio')"><i data-lucide="x"></i></button>
+            </div>
+            <form id="form-colegio" onsubmit="guardarColegio(event)">
+                <input type="hidden" id="colegio-form-id">
+                
+                <div class="form-row">
+                    <div class="form-group col-6">
+                        <label for="colegio-rbd">Código RBD <span class="text-danger">*</span></label>
+                        <input type="text" id="colegio-rbd" class="form-control" required placeholder="Ej: 10234">
+                    </div>
+                    <div class="form-group col-6">
+                        <label for="colegio-comuna">Comuna <span class="text-danger">*</span></label>
+                        <input type="text" id="colegio-comuna" list="comunas-datalist" class="form-control" required placeholder="Ej: Providencia">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="colegio-nombre">Nombre del Establecimiento <span class="text-danger">*</span></label>
+                    <input type="text" id="colegio-nombre" class="form-control" required placeholder="Ej: Colegio Carmela Carvajal">
+                </div>
+
+                <div class="form-group">
+                    <label for="colegio-dependencia">Dependencia</label>
+                    <select id="colegio-dependencia" class="form-control">
+                        <option value="Municipal">Municipal</option>
+                        <option value="SLEP">SLEP (Servicio Local de Educación)</option>
+                        <option value="Particular Subvencionado">Particular Subvencionado</option>
+                        <option value="Particular Pagado">Particular Pagado</option>
+                    </select>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" onclick="closeModal('modal-colegio')">Cancelar</button>
+                    <button type="submit" class="btn btn-primary"><i data-lucide="save"></i> Guardar Colegio</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/app.js"></script>
+</body>
+</html>
