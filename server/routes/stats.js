@@ -84,7 +84,7 @@ router.get('/', authenticateToken, async (req, res) => {
             FROM colegios c
             LEFT JOIN docentes d ON d.rbd = c.rbd
             LEFT JOIN grabaciones g ON g.docente_id = d.id
-            GROUP BY c.rbd
+            GROUP BY c.rbd, c.nombre, c.comuna
             ORDER BY c.nombre ASC
         `);
 
