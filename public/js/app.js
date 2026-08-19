@@ -504,7 +504,8 @@ function createMonthDayCell(year, month, day, isOtherMonth) {
         const isPres = (g.estado === 'REAGENDADO' && g.fecha_presencial);
         const cls = getStatusChipClass(g.estado, g.estado_presencial);
         const name = `${g.apellido_paterno || ''} ${g.nombres ? g.nombres.split(' ')[0] : ''}`.trim() || g.docente_nombre;
-        const label = isPres ? `🎥 ${name}` : name;
+        const rbdPrefix = g.rbd ? `<span class="chip-rbd">${g.rbd}</span> ` : '';
+        const label = isPres ? `🎥 ${rbdPrefix}${name}` : `${rbdPrefix}${name}`;
         chipsHtml += `<div class="event-chip ${cls}" title="${g.docente_nombre} (${g.colegio_nombre || 'RBD ' + g.rbd}) - ${g.estado}">${label}</div>`;
     });
 

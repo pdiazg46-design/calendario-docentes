@@ -9,8 +9,8 @@
     --bg-card: #ffffff;
     
     --text-main: #0f172a;
-    --text-muted: #64748b;
-    --text-light: #94a3b8;
+    --text-muted: #475569;
+    --text-light: #64748b;
     
     --primary: #0284c7; /* Azul corporativo ATSIT */
     --primary-hover: #0369a1;
@@ -894,11 +894,18 @@ body {
     border-left: 3px solid transparent;
 }
 
-.chip-programado { background-color: var(--info-light); color: var(--info); border-left-color: var(--info); }
-.chip-grabado { background-color: var(--purple-light); color: var(--purple); border-left-color: var(--purple); }
-.chip-aprobado { background-color: var(--success-light); color: var(--success); border-left-color: var(--success); }
-.chip-rechazado { background-color: var(--danger-light); color: var(--danger); border-left-color: var(--danger); }
-.chip-reagendado { background-color: var(--warning-light); color: var(--warning); border-left-color: var(--warning); }
+.chip-rbd {
+    font-weight: 800;
+    opacity: 0.95;
+    margin-right: 0.2rem;
+    letter-spacing: -0.2px;
+}
+
+.chip-programado { background-color: var(--info-light); color: #1d4ed8; border-left-color: var(--info); }
+.chip-grabado { background-color: var(--purple-light); color: #6d28d9; border-left-color: var(--purple); }
+.chip-aprobado { background-color: var(--success-light); color: #047857; border-left-color: var(--success); }
+.chip-rechazado { background-color: var(--danger-light); color: #b91c1c; border-left-color: var(--danger); }
+.chip-reagendado { background-color: var(--warning-light); color: #b45309; border-left-color: var(--warning); }
 
 /* VISTA SEMANA */
 .calendar-week-grid {
@@ -926,9 +933,9 @@ body {
 
 .week-col-dayname {
     font-size: 0.75rem;
-    font-weight: 700;
+    font-weight: 800;
     text-transform: uppercase;
-    color: var(--text-muted);
+    color: #475569;
 }
 
 .week-col-date {
@@ -961,23 +968,28 @@ body {
 }
 
 .week-event-time {
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
     font-weight: 700;
-    color: var(--text-muted);
+    color: #334155;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
 }
 
 .week-event-title {
-    font-size: 0.8125rem;
+    font-size: 0.84rem;
     font-weight: 700;
     color: var(--text-main);
-    line-height: 1.2;
-    margin-top: 0.125rem;
+    line-height: 1.25;
+    margin-top: 0.15rem;
 }
 
 .week-event-school {
-    font-size: 0.6875rem;
-    color: var(--text-muted);
+    font-size: 0.75rem;
+    color: #1e293b;
+    font-weight: 500;
     margin-top: 0.25rem;
+    line-height: 1.35;
 }
 
 /* VISTA DÍA / DETALLE */
@@ -993,6 +1005,11 @@ body {
     justify-content: space-between;
     padding-bottom: 0.875rem;
     border-bottom: 1px solid var(--border-color);
+}
+
+.day-detail-header .text-muted {
+    color: #334155;
+    font-weight: 500;
 }
 
 .day-item-card {
@@ -1027,14 +1044,22 @@ body {
 }
 
 .day-item-info h4 {
-    font-size: 0.9375rem;
+    font-size: 0.95rem;
     font-weight: 700;
     color: var(--text-main);
+    margin-bottom: 0.15rem;
 }
 
 .day-item-info p {
-    font-size: 0.8125rem;
-    color: var(--text-muted);
+    font-size: 0.84rem;
+    color: #1e293b;
+    font-weight: 500;
+    line-height: 1.45;
+}
+
+.day-item-info p strong {
+    color: #0f172a;
+    font-weight: 700;
 }
 
 .day-item-actions {
